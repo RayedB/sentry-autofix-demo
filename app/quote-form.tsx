@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { COFFEES } from "@/lib/catalog";
 import { formatDollars } from "@/lib/format";
+import { GRINDS } from "@/lib/grind";
 import type { Quote } from "@/lib/pricing";
 
 type View =
@@ -20,6 +21,8 @@ function isQuote(value: unknown): value is Quote {
   return (
     typeof quote.total === "number" &&
     typeof quote.subtotal === "number" &&
+    typeof quote.grind === "number" &&
+    typeof quote.grindLabel === "string" &&
     typeof quote.delivery === "number" &&
     typeof quote.deliveryLabel === "string" &&
     Array.isArray(quote.lines)
@@ -70,6 +73,14 @@ function QuotePanel({ view }: { view: View }) {
               <dd>{formatDollars(view.quote.subtotal)}</dd>
             </div>
             <div>
+              <dt>Grind · {view.quote.grindLabel}</dt>
+              <dd>
+                {view.quote.grind === 0
+                  ? "Included"
+                  : formatDollars(view.quote.grind)}
+              </dd>
+            </div>
+            <div>
               <dt>Delivery · {view.quote.deliveryLabel}</dt>
               <dd>
                 {view.quote.delivery === 0
@@ -103,13 +114,14 @@ export function QuoteForm() {
       quantity: Number(form.get(`qty.${coffee.sku}`)),
     }));
     const postalCode = String(form.get("postalCode") ?? "");
+    const grind = String(form.get("grind") ?? "");
 
     setPending(true);
     try {
       const response = await fetch("/api/quote", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ lines, postalCode }),
+        body: JSON.stringify({ lines, postalCode, grind }),
       });
 
       if (response.status === 400) {
@@ -166,6 +178,16 @@ export function QuoteForm() {
           </div>
         ))}
       </div>
+      <label className="grind" htmlFor="grind">
+        Grind
+        <select id="grind" name="grind" defaultValue="whole-bean">
+          {GRINDS.map((grind) => (
+            <option key={grind.id} value={grind.id}>
+              {grind.label}
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="postal" htmlFor="postal-code">
         Postal code
         <input

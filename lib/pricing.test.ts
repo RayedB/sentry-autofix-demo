@@ -6,6 +6,7 @@ describe("priceQuote", () => {
     const quote = priceQuote({
       lines: [{ sku: "ethiopia", quantity: 2 }],
       postalCode: "94107",
+      grind: "whole-bean",
     });
 
     expect(quote).toEqual({
@@ -18,16 +19,33 @@ describe("priceQuote", () => {
         },
       ],
       subtotal: 3800,
+      grindLabel: "Whole bean",
+      grind: 0,
       deliveryLabel: "San Francisco",
       delivery: 600,
       total: 4400,
     });
   });
 
+  it("adds a per-bag grind charge on top of delivery", () => {
+    const quote = priceQuote({
+      lines: [{ sku: "ethiopia", quantity: 2 }],
+      postalCode: "94107",
+      grind: "filter",
+    });
+
+    expect(quote.grindLabel).toBe("Filter");
+    expect(quote.grind).toBe(100);
+    expect(quote.subtotal).toBe(3800);
+    expect(quote.delivery).toBe(600);
+    expect(quote.total).toBe(4500);
+  });
+
   it("prices a one-bag order to postal code 10001", () => {
     const quote = priceQuote({
       lines: [{ sku: "ethiopia", quantity: 1 }],
       postalCode: "10001",
+      grind: "whole-bean",
     });
 
     expect(quote.subtotal).toBe(1900);
@@ -42,6 +60,7 @@ describe("priceQuote", () => {
         { sku: "ethiopia", quantity: 3 },
       ],
       postalCode: "94107",
+      grind: "whole-bean",
     });
 
     expect(quote.subtotal).toBe(7500);
@@ -79,13 +98,41 @@ describe("parseQuoteRequest", () => {
       parseQuoteRequest({
         lines: [{ sku: "ethiopia", quantity: 2 }],
         postalCode: "94107",
+        grind: "filter",
       }),
     ).toEqual({
       ok: true,
       value: {
         lines: [{ sku: "ethiopia", quantity: 2 }],
         postalCode: "94107",
+        grind: "filter",
       },
     });
+  });
+
+  it("defaults a missing grind to whole bean", () => {
+    expect(
+      parseQuoteRequest({
+        lines: [{ sku: "ethiopia", quantity: 1 }],
+        postalCode: "94107",
+      }),
+    ).toEqual({
+      ok: true,
+      value: {
+        lines: [{ sku: "ethiopia", quantity: 1 }],
+        postalCode: "94107",
+        grind: "whole-bean",
+      },
+    });
+  });
+
+  it("rejects an unknown grind", () => {
+    expect(
+      parseQuoteRequest({
+        lines: [{ sku: "ethiopia", quantity: 1 }],
+        postalCode: "94107",
+        grind: "turkish",
+      }),
+    ).toEqual({ ok: false, message: "Choose a grind." });
   });
 });

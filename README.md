@@ -1,6 +1,6 @@
 # Northline Roasters
 
-A one-page wholesale desk for pricing roasted coffee. Choose bag quantities, enter a ship-to postal code, and get a quote with delivery. Orders of $75 or more include free delivery.
+A one-page wholesale desk for pricing roasted coffee. Choose bag quantities, a grind, and a ship-to postal code, and get a quote with delivery. Most grinds are $0.50 a bag, cold brew is $0.75, and orders of $75 or more include free delivery.
 
 ## Run locally
 
