@@ -7,7 +7,8 @@ export default function HomePage() {
         <p className="mark">Northline Roasters</p>
         <h1>Wholesale bag quote</h1>
         <p className="lede">
-          Price a standing order of roasted coffee. Delivery is free at $75.
+          Price a standing order of roasted coffee. We grind to order.
+          Delivery is free at $75.
         </p>
       </header>
       <QuoteForm />

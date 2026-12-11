@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Northline Roasters",
   description:
-    "Wholesale coffee quotes with delivery, roasted to order in Oakland.",
+    "Wholesale coffee quotes with grind and delivery, roasted to order in Oakland.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

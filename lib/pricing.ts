@@ -1,4 +1,5 @@
 import { COFFEES, isSku, type Sku } from "./catalog";
+import { parseGrind, priceGrind, type GrindId } from "./grind";
 
 const FREE_DELIVERY_CENTS = 7500;
 
@@ -29,6 +30,8 @@ export type QuoteLine = {
 export type Quote = {
   lines: QuoteLine[];
   subtotal: number;
+  grindLabel: string;
+  grind: number;
   deliveryLabel: string;
   delivery: number;
   total: number;
@@ -37,6 +40,7 @@ export type Quote = {
 export type QuoteRequest = {
   lines: Array<{ sku: Sku; quantity: number }>;
   postalCode: string;
+  grind: GrindId;
 };
 
 export type ParseResult =
@@ -58,7 +62,11 @@ export function parseQuoteRequest(input: unknown): ParseResult {
     return { ok: false, message: "Add at least one bag." };
   }
 
-  const record = input as { lines?: unknown; postalCode?: unknown };
+  const record = input as {
+    lines?: unknown;
+    postalCode?: unknown;
+    grind?: unknown;
+  };
   if (!Array.isArray(record.lines)) {
     return { ok: false, message: "Add at least one bag." };
   }
@@ -104,7 +112,12 @@ export function parseQuoteRequest(input: unknown): ParseResult {
     return { ok: false, message: "Enter a 5-digit postal code." };
   }
 
-  return { ok: true, value: { lines, postalCode } };
+  const grind = parseGrind(record.grind);
+  if (!grind.ok) {
+    return grind;
+  }
+
+  return { ok: true, value: { lines, postalCode, grind: grind.id } };
 }
 
 export function priceQuote(request: QuoteRequest): Quote {
@@ -123,13 +136,17 @@ export function priceQuote(request: QuoteRequest): Quote {
   });
 
   const subtotal = lines.reduce((sum, line) => sum + line.amount, 0);
+  const bags = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const grind = priceGrind(request.grind, bags);
   const delivery = deliveryFor(request.postalCode, subtotal);
 
   return {
     lines,
     subtotal,
+    grindLabel: grind.label,
+    grind: grind.amount,
     deliveryLabel: delivery.label,
     delivery: delivery.cents,
-    total: subtotal + delivery.cents,
+    total: subtotal + grind.amount + delivery.cents,
   };
 }

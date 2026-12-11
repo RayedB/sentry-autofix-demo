@@ -30,7 +30,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -108,7 +109,8 @@ footer p {
 }
 
 .coffee input,
-.postal input {
+.postal input,
+.grind select {
   width: 100%;
   padding: 0.55rem 0.7rem;
   color: var(--ink);
@@ -119,9 +121,22 @@ footer p {
 
 .coffee input:focus-visible,
 .postal input:focus-visible,
+.grind select:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.grind {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.85rem 0 0.15rem;
+  font-weight: 650;
+}
+
+.grind select {
+  max-width: 16rem;
+  font-weight: 450;
 }
 
 .postal {
