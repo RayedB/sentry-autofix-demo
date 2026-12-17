@@ -14,6 +14,13 @@ describe("priceGrind", () => {
     expect(priceGrind("espresso", 1).amount).toBe(50);
     expect(priceGrind("batch", 4).amount).toBe(200);
   });
+
+  it("charges seventy-five cents a bag for cold brew", () => {
+    expect(priceGrind("cold-brew", 2)).toEqual({
+      label: "Cold brew",
+      amount: 150,
+    });
+  });
 });
 
 describe("parseGrind", () => {
